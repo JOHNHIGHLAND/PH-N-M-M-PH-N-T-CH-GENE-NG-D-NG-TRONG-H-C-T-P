@@ -1,0 +1,17 @@
+@media(max-width:1050px){
+  .lab-grid{grid-template-columns:1fr 1.4fr}
+  .right-column{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:780px){
+  .workspace{padding:10px}.topbar{padding:0 12px}.header-badges{display:none}
+  .brand-title{font-size:13px}.brand-subtitle{font-size:9px}
+  .lab-grid{display:block}.right-column{display:block}
+  .canvas-wrap{height:420px}.hero h1{font-size:27px}
+  .hero-actions{width:100%}.hero-actions .btn{flex:1}.panel{padding:13px}
+}
+@media(max-width:480px){
+  .canvas-wrap{height:340px}.hero{gap:12px}.hero h1{font-size:23px}
+  .row{flex-wrap:wrap}.row .btn{flex:1 1 45%}
+  .mutation-lab-grid{grid-template-columns:1fr}
+  .dna-controls{gap:8px;flex-wrap:wrap}
+}

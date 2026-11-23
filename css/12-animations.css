@@ -1,0 +1,1 @@
+@keyframes pulse{0%,100%{box-shadow:0 0 0 #35e7ff00}50%{box-shadow:0 0 30px #35e7ff18}}.dna-panel{animation:pulse 4s infinite}.panel{transition:border-color .2s}.panel:hover{border-color:#2d4b68}

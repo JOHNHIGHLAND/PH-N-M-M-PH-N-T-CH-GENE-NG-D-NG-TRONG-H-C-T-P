@@ -1,0 +1,271 @@
+<!doctype html>
+3610<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RMA Gene Lab — 3D Genetics Laboratory</title>
+  <link rel="icon" href="assets/rma-club-logo.png">
+  <link rel="stylesheet" href="css/01-theme.css">
+  <link rel="stylesheet" href="css/02-layout.css">
+  <link rel="stylesheet" href="css/03-header.css">
+  <link rel="stylesheet" href="css/04-panels.css">
+  <link rel="stylesheet" href="css/05-buttons.css">
+  <link rel="stylesheet" href="css/06-canvas.css">
+  <link rel="stylesheet" href="css/07-sequence.css">
+  <link rel="stylesheet" href="css/08-metrics.css">
+  <link rel="stylesheet" href="css/09-experiment.css">
+  <link rel="stylesheet" href="css/10-professor.css">
+  <link rel="stylesheet" href="css/11-status.css">
+  <link rel="stylesheet" href="css/12-animations.css">
+  <link rel="stylesheet" href="css/13-responsive.css">
+  <link rel="stylesheet" href="css/14-accessibility.css">
+  <link rel="stylesheet" href="css/15-print.css">
+  <link rel="stylesheet" href="css/16-chat-mrna.css">
+  <link rel="stylesheet" href="css/17-useful-tools.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img id="brandLogo" src="assets/rma-club-logo.png" alt="RMA">
+        <div>
+          <div class="brand-title">RMA GENE LAB</div>
+          <div class="brand-subtitle">Robotic Math Application Club · THỐNG LINH</div>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge">3D DNA</span>
+        <span class="badge">SCIENTIFIC MODE</span>
+        <span class="badge">GENETICS</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="hero panel">
+        <div class="hero-copy">
+          <span class="eyebrow">VIRTUAL BIOLOGY LABORATORY</span>
+          <h1>Phòng thí nghiệm Di truyền học 3D</h1>
+          <p>Quan sát DNA, phiên mã, dịch mã, đột biến và cơ chế liên kết hydro bằng mô phỏng tương tác.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" id="btnStart">▶ Chạy mô phỏng</button>
+          <button class="btn" id="btnReset">↺ Đặt lại</button>
+        </div>
+      </section>
+
+      <section class="lab-grid">
+        <aside class="left-column">
+          <div class="panel">
+            <div class="panel-title"><span>🧬</span> Dữ liệu DNA</div>
+            <label class="field-label" for="dnaInput">Chuỗi DNA 5' → 3'</label>
+            <textarea id="dnaInput" spellcheck="false">ATGCGTACTGAACTGCGTACCGTAA</textarea>
+            <div class="row">
+              <button class="btn small primary" id="btnAnalyze">Phân tích DNA</button>
+              <button class="btn small" id="btnDemo">DNA mẫu</button>
+              <button class="btn small" id="btnClearDNA">Xóa</button>
+            </div>
+            <div class="row compact-actions">
+              <button class="btn small" id="btnCopyDNA">Sao chép DNA</button>
+              <button class="btn small" id="btnComplement">Tạo mạch bổ sung</button>
+            </div>
+            <div id="sequenceWarning" class="warning hidden"></div>
+            <div class="mini-note scientific-note"><strong>Kiểm soát chất lượng:</strong> chỉ phân tích khi chuỗi hợp lệ A/T/G/C; ký tự lạ sẽ bị báo lỗi thay vì âm thầm xóa. Hỗ trợ FASTA header và xuống dòng.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>🧪</span> Thí nghiệm</div>
+            <div class="experiment-tabs">
+              <button class="tab active" data-tab="analysis">DNA</button>
+              <button class="tab" data-tab="transcription">Phiên mã</button>
+              <button class="tab" data-tab="translation">Dịch mã</button>
+              <button class="tab" data-tab="mutation">Đột biến</button>
+              <button class="tab" data-tab="denaturation">Nhiệt</button>
+            </div>
+
+            <div class="tab-panel active" data-panel="analysis">
+              <div class="metric-grid" id="metrics"></div>
+              <div class="strand-preview" id="strandPreview">
+                <div><span class="strand-label">Mạch nhập 5′→3′</span><code id="strandInputPreview">—</code></div>
+                <div><span class="strand-label">Mạch bổ sung 3′→5′</span><code id="strandComplementPreview">—</code></div>
+              </div>
+              <div class="mini-note">A–T: 2 liên kết H · G–C: 3 liên kết H · 0,34 nm/cặp base là giá trị mô hình gần đúng.</div>
+            </div>
+
+            <div class="tab-panel" data-panel="transcription">
+              <label class="field-label">Loại mạch đầu vào</label>
+              <select id="strandType" class="select">
+                <option value="coding">Mạch mã hóa 5' → 3'</option>
+                <option value="template">Mạch khuôn 3' → 5'</option>
+              </select>
+              <button class="btn primary full" id="btnTranscribe">▶ Phiên mã DNA → mRNA</button>
+              <div class="sequence-box">
+                <div class="sequence-label">mRNA</div>
+                <code id="mrnaOutput">—</code>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="translation">
+              <label class="field-label">Khung đọc</label>
+              <select id="readingFrame" class="select">
+                <option value="0">+1</option>
+                <option value="1">+2</option>
+                <option value="2">+3</option>
+              </select>
+              <button class="btn primary full" id="btnTranslate">▶ Dịch mã mRNA</button>
+              <div id="translationSummary" class="result-card"></div>
+              <div class="sequence-box">
+                <div class="sequence-label">Codon</div>
+                <code id="codonOutput">—</code>
+              </div>
+              <div class="sequence-box">
+                <div class="sequence-label">Amino acid</div>
+                <div id="aminoOutput" class="amino-sequence">—</div>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="mutation">
+              <label class="field-label">Chuỗi đối chứng (coding strand 5' → 3')</label>
+              <textarea id="referenceInput" spellcheck="false">ATGCGTACTGAACTGCGTACCGTAA</textarea>
+              <label class="field-label">Chuỗi mẫu đột biến</label>
+              <textarea id="mutantInput" spellcheck="false">ATGCGTACCGAACTGCGTACCGTAA</textarea>
+              <button class="btn primary full" id="btnMutation">🔬 Phân tích đột biến</button>
+              <div id="mutationOutput" class="result-card"></div>
+              <div id="mutationChat" class="chat-panel">
+                <div class="chat-empty">Chạy “Phân tích đột biến” để hiển thị cuộc thảo luận mRNA theo giao diện mẫu.</div>
+              </div>
+            </div>
+
+            <div class="tab-panel" data-panel="denaturation">
+              <label class="field-label">Nhiệt độ mô phỏng: <b id="tempValue">37</b> °C</label>
+              <input id="temperature" type="range" min="20" max="100" value="37">
+              <div class="heat-scale"><span>20°C</span><span>37°C</span><span>65°C</span><span>100°C</span></div>
+              <div id="denaturationInfo" class="result-card"></div>
+              <div class="mini-note">Đây là mô phỏng trực quan. Nhiệt độ nóng chảy thực tế (Tm) còn phụ thuộc trình tự, nồng độ muối, GC%, chiều dài và điều kiện dung dịch.</div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="center-column">
+          <div class="panel dna-panel">
+            <div class="panel-title">
+              <span>🧬</span> Mô hình DNA 3D
+              <div class="panel-tools">
+                <button class="icon-btn" id="btnZoomOut" title="Thu nhỏ">−</button>
+                <button class="icon-btn" id="btnZoomIn" title="Phóng to">+</button>
+                <button class="icon-btn active" id="btnBonds" title="Liên kết hydro">H</button>
+                <button class="icon-btn active" id="btnLabels" title="Nhãn base">A</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="dnaCanvas"></canvas>
+              <div class="canvas-hint">Kéo chuột để xoay · cuộn để zoom · rê chuột lên base để xem thông tin</div>
+              <div id="baseTooltip" class="base-tooltip hidden"></div>
+            </div>
+            <div class="dna-controls">
+              <label class="switch"><input id="autoRotate" type="checkbox" checked><span></span> Tự xoay</label>
+              <label class="switch"><input id="showBackbone" type="checkbox" checked><span></span> Khung xương</label>
+              <span id="canvasStatus" class="status-pill">READY</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>🧫</span> Phòng thí nghiệm đột biến nhanh <span class="layout-hint">HÀNG NGANG</span></div>
+            <div class="mutation-lab-grid">
+              <div>
+                <label class="field-label">Vị trí (1-based)</label>
+                <input id="mutPos" class="input" type="number" min="1" value="5">
+              </div>
+              <div>
+                <label class="field-label">Base mới</label>
+                <select id="mutBase" class="select">
+                  <option>A</option><option>T</option><option>G</option><option>C</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Kiểu</label>
+                <select id="mutType" class="select">
+                  <option value="substitution">Thay thế</option>
+                  <option value="insertion">Chèn</option>
+                  <option value="deletion">Xóa</option>
+                </select>
+              </div>
+              <button class="btn primary" id="btnApplyMutation">Tạo đột biến</button>
+            </div>
+            <div id="quickMutationResult" class="result-card"></div>
+          </div>
+        </section>
+
+        <aside class="right-column">
+          <div class="panel">
+            <div class="panel-title"><span>🎓</span> Giáo sư giải thích</div>
+            <div id="professorExplain" class="professor-card"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>📚</span> Tiến trình giải</div>
+            <ol id="solverSteps" class="solver-steps"></ol>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>📊</span> Trạng thái hệ thống</div>
+            <div id="systemStatus" class="system-status"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+
+      <section class="panel" id="usefulTools">
+        <div class="panel-title"><span>🧰</span> Công cụ học tập hữu ích</div>
+        <div class="tool-grid">
+          <div class="tool-card">
+            <h4>🔎 Tra cứu codon</h4>
+            <input id="codonSearch" class="input" maxlength="3" placeholder="Ví dụ: AUG">
+            <div id="codonSearchResult" class="codon-search-result">Nhập một codon RNA gồm A/U/G/C.</div>
+          </div>
+          <div class="tool-card">
+            <h4>📏 Kiểm tra chuỗi</h4>
+            <p>Độ dài, GC%, số codon đầy đủ và cảnh báo chuỗi không chia hết cho 3.</p>
+            <div id="sequenceCheck" class="tool-value">—</div>
+          </div>
+          <div class="tool-card">
+            <h4>🧩 Khung đọc nhanh</h4>
+            <p>Tự so sánh +1, +2, +3 để tìm khung có AUG và STOP phù hợp.</p>
+            <div id="frameCheck" class="tool-value">—</div>
+          </div>
+          <div class="tool-card">
+            <h4>📋 Báo cáo kết quả</h4>
+            <p>Xuất nhanh nội dung phân tích hiện tại thành tệp TXT để dùng cho báo cáo.</p>
+            <div class="report-actions">
+              <button class="btn small" id="btnCopyReport">Sao chép</button>
+              <button class="btn small primary" id="btnDownloadReport">Tải báo cáo</button>
+            </div>
+          </div>
+        </div>
+        <div class="notice" style="margin-top:9px">
+          💡 Mẹo: dùng công cụ tra codon để kiểm tra nhanh amino acid; dùng “Khung đọc nhanh” trước khi kết luận số amino acid.
+        </div>
+      </section>
+
+    <footer class="footer">
+      <span>RMA GENE LAB</span>
+      <span>Scientific educational model · Không dùng cho chẩn đoán hoặc quyết định y khoa</span>
+    </footer>
+  </div>
+
+  <script src="js/01-config.js"></script>
+  <script src="js/02-utils.js"></script>
+  <script src="js/03-genetic-code.js"></script>
+  <script src="js/04-dna-data.js"></script>
+  <script src="js/05-hydrogen.js"></script>
+  <script src="js/06-transcription.js"></script>
+  <script src="js/07-translation.js"></script>
+  <script src="js/08-mutation.js"></script>
+  <script src="js/09-solver.js"></script>
+  <script src="js/10-professor.js"></script>
+  <script src="js/11-dna-3d.js"></script>
+  <script src="js/12-ui.js"></script>
+  <script src="js/13-experiments.js"></script>
+  <script src="js/14-app.js"></script>
+  <script src="js/15-useful-tools.js"></script>
+</body>
+</html>
+
