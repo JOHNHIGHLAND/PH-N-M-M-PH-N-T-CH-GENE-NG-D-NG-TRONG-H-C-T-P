@@ -1,5 +1,4 @@
 RMA.utils = {
-  // Accepts plain DNA or FASTA (single sequence); whitespace is formatting, not data.
   normalizeDNA(value){
     let text=String(value ?? "").replace(/\r/g, "");
     text=text.split("\n").filter(line=>!line.trim().startsWith(">" )).join("");

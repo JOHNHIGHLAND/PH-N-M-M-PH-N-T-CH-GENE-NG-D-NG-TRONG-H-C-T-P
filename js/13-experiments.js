@@ -41,7 +41,6 @@ RMA.Experiments = {
     const first=comp.positions[0];
     const frame=0;
 
-    // Phân tích phiên mã theo mạch mã hóa 5'→3'.
     const refMrna=RMA.Transcription.run(ref,"coding");
     const mutMrna=RMA.Transcription.run(mut,"coding");
     const refTranslation=RMA.Translation.translate(refMrna,frame);
@@ -54,8 +53,6 @@ RMA.Experiments = {
     for(let i=0;i<maxCodons;i++){
       const a=refCodons[i]||"", b=mutCodons[i]||"";
       const changed=a!==b;
-      // Không chèn placeholder như "(không có)" vì đây là khoảng trống giả.
-      // Với indel, hiển thị codon thực tế ở mỗi phía và ghi rõ sự kiện.
       if(!a || !b){
         const shown=a||b;
         const note=!a ? "CHÈN" : "XÓA";
@@ -97,7 +94,6 @@ RMA.Experiments = {
 
     box.innerHTML=`
       <div class="chat-title"><span class="dot"></span> Phân tích mRNA và đột biến</div>
-
       <div class="chat-message highlight">
         <div class="chat-author">Kiểm tra 1 · Phiên mã</div>
         <div class="chat-text">Không kết luận mRNA sai chỉ bằng cách nhìn từng chữ. Phải xác định mạch DNA và đối chiếu từng nucleotide.</div>
@@ -108,14 +104,12 @@ RMA.Experiments = {
           <b>mRNA mẫu:</b><br><span class="chat-code">5'–${RMA.utils.escapeHTML(mutMrna)}–3'</span>
         </div>
       </div>
-
       <div class="chat-message">
         <div class="chat-author">Kiểm tra 2 · Đối chiếu từng codon</div>
-        <div class="chat-text">Mỗi codon gồm 3 nucleotide. Vì vậy một đoạn như <b>TTGG</b> phải được xét theo khung đọc: có thể tách thành <b>TTG | G…</b> hoặc thuộc ranh giới codon khác. Không được tự động coi cả 4 nucleotide là một codon.</div>
+        <div class="chat-text">Mỗi codon gồm 3 nucleotide. Vì vậy một đoạn như <b>TTGG</b> phải được xét theo khung đọc: có thể tách thành <b>TTG | G…</b> hoặc thuộc ranh giới codon khác.</div>
         ${continuousMutationBlock}
         <div class="chat-result codon-analysis">${codonRows.join("")}</div>
       </div>
-
       <div class="chat-message">
         <div class="chat-author">Kiểm tra 3 · Vị trí và loại đột biến</div>
         <div class="chat-text"><b>${RMA.utils.escapeHTML(mutationType)}</b><br>${RMA.utils.escapeHTML(positionText)}<br>${RMA.utils.escapeHTML(frameshiftText)}</div>
@@ -125,7 +119,6 @@ RMA.Experiments = {
           <span class="chat-code">Mẫu: &nbsp;&nbsp;&nbsp;&nbsp;5'–${RMA.utils.escapeHTML(mut)}–3'</span>
         </div>
       </div>
-
       <div class="chat-message">
         <div class="chat-author">Kết luận · Dịch mã</div>
         <div class="chat-result">
@@ -139,7 +132,6 @@ RMA.Experiments = {
         </div>
       </div>`;
   },
-
   denaturation(app){
     const t=Number(RMA.utils.$("temperature").value);RMA.utils.$("tempValue").textContent=t;app.renderer.setTemperature(t);
     const d=RMA.DNA.analyze(app.getDNA());const level=t<50?"Duplex tương đối ổn định":t<70?"Bắt đầu tăng tách mạch trong mô phỏng":"Tách mạch mạnh trong mô phỏng";
