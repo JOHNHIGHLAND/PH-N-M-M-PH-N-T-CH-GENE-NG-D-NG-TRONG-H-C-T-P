@@ -1,18 +1,40 @@
 RMA.Professor = {
-  dna(data){
-    return `<div class="concept">Nhận xét chuyên môn</div>
+  dna(data) {
+    return `
+      <div class="concept">Nhận xét chuyên môn</div>
       <p>DNA là polymer gồm các nucleotide. Với DNA hai mạch, A bắt cặp T bằng 2 liên kết hydro; G bắt cặp C bằng 3 liên kết hydro.</p>
       <div class="formula">H = 2(A+T) + 3(G+C) = ${data.hBonds}</div>
-      <p>GC = ${data.gcPercent}%. GC cao thường làm tăng độ ổn định nhiệt của duplex, nhưng Tm thực tế còn phụ thuộc nhiều điều kiện dung dịch.</p>`;
+      <p>GC = ${data.gcPercent}%. GC cao thường làm tăng độ ổn định nhiệt của duplex, nhưng Tm thực tế còn phụ thuộc nhiều điều kiện dung dịch.</p>
+    `;
   },
-  translation(result){
-    if(!result.started) return `<div class="concept">Điểm kiểm tra</div><p>Chưa có AUG trong khung đọc đã chọn. Không nên tự ý bắt đầu dịch mã tại codon đầu tiên.</p>`;
-    return `<div class="concept">Nguyên tắc dịch mã</div>
+
+  translation(result) {
+    if (!result.started) {
+      return `
+        <div class="concept">Điểm kiểm tra</div>
+        <p>Chưa có AUG trong khung đọc đã chọn. Không nên tự ý bắt đầu dịch mã tại codon đầu tiên.</p>
+      `;
+    }
+
+    return `
+      <div class="concept">Nguyên tắc dịch mã</div>
       <p>Ribosome bắt đầu tại AUG trong khung đọc đã chọn. AUG mã hóa Met và được tính là 1 amino acid. STOP chỉ là tín hiệu kết thúc, không được tính vào số amino acid.</p>
-      <div class="formula">Số amino acid = số codon mã hóa từ AUG đến trước STOP</div>`;
+      <div class="formula">Số amino acid = số codon mã hóa từ AUG đến trước STOP</div>
+    `;
   },
-  mutation(comp,effect){
-    if(comp.type==="none") return `<div class="concept">Kết luận</div><p>Hai chuỗi giống nhau ở tất cả vị trí đã nhập.</p>`;
-    return `<div class="concept">Phân tích đột biến</div><p>Đột biến thay thế làm đổi một nucleotide; insertion/deletion có thể gây frameshift nếu số nucleotide thêm/bớt không chia hết cho 3.</p><div class="formula">${effect.label}</div>`;
+
+  mutation(comp, effect) {
+    if (comp.type === "none") {
+      return `
+        <div class="concept">Kết luận</div>
+        <p>Hai chuỗi giống nhau ở tất cả vị trí đã nhập.</p>
+      `;
+    }
+
+    return `
+      <div class="concept">Phân tích đột biến</div>
+      <p>Đột biến thay thế làm đổi một nucleotide; insertion/deletion có thể gây frameshift nếu số nucleotide thêm/bớt không chia hết cho 3.</p>
+      <div class="formula">${effect.label}</div>
+    `;
   }
 };

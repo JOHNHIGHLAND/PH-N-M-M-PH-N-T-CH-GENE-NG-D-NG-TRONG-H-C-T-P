@@ -15,19 +15,53 @@
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 18px 50px #0008, 0 0 0 rgba(53, 231, 255, 0); }
-  50% { box-shadow: 0 18px 50px #0008, 0 0 36px rgba(53, 231, 255, 0.22); }
+  0%, 100% {
+    box-shadow: 0 18px 50px #0008, 0 0 0 rgba(53, 231, 255, 0);
+  }
+  50% {
+    box-shadow: 0 18px 50px #0008, 0 0 36px rgba(53, 231, 255, 0.22);
+  }
 }
 
 @keyframes badgePulse {
-  0%, 100% { border-color: #2a4461; box-shadow: 0 0 0 rgba(53, 231, 255, 0); }
-  50% { border-color: #35e7ff; box-shadow: 0 0 14px rgba(53, 231, 255, 0.35); }
+  0%, 100% {
+    border-color: #2a4461;
+    box-shadow: 0 0 0 rgba(53, 231, 255, 0);
+  }
+  50% {
+    border-color: #35e7ff;
+    box-shadow: 0 0 14px rgba(53, 231, 255, 0.35);
+  }
 }
 
 @keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rippleAnim {
+  to {
+    transform: scale(3.5);
+    opacity: 0;
+  }
 }
 
 .dna-panel {
@@ -97,11 +131,6 @@
   animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(18px);
@@ -125,13 +154,6 @@
   animation: rippleAnim 0.55s linear;
   background: rgba(53, 231, 255, 0.35);
   pointer-events: none;
-}
-
-@keyframes rippleAnim {
-  to {
-    transform: scale(3.5);
-    opacity: 0;
-  }
 }
 
 .footer {

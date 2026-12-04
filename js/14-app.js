@@ -4,59 +4,97 @@ RMA.App = {
     this.initVisualEffects();
     this.renderer = new RMA.DNA3D(RMA.utils.$("dnaCanvas"));
 
+    // Sự kiện quản lý chuỗi DNA đầu vào
     RMA.utils.$("btnAnalyze").addEventListener("click", () => this.analyze());
+
     RMA.utils.$("btnDemo").addEventListener("click", () => {
       RMA.utils.$("dnaInput").value = RMA.CONFIG.demoDNA;
       this.analyze();
       RMA.UI.toast("Đã nạp DNA mẫu.");
     });
+
     RMA.utils.$("btnClearDNA").addEventListener("click", () => {
       RMA.utils.$("dnaInput").value = "";
       this.analyze();
       RMA.UI.toast("Đã xóa chuỗi DNA.");
     });
+
     RMA.utils.$("btnCopyDNA").addEventListener("click", async () => {
       const dna = this.getDNA();
-      if (!dna) { RMA.UI.toast("Chưa có DNA để sao chép.", "bad"); return; }
-      try { await RMA.utils.copyText(dna); RMA.UI.toast("Đã sao chép DNA."); }
-      catch { RMA.UI.toast("Không thể truy cập clipboard.", "bad"); }
+      if (!dna) {
+        RMA.UI.toast("Chưa có DNA để sao chép.", "bad");
+        return;
+      }
+      try {
+        await RMA.utils.copyText(dna);
+        RMA.UI.toast("Đã sao chép DNA.");
+      } catch {
+        RMA.UI.toast("Không thể truy cập clipboard.", "bad");
+      }
     });
+
     RMA.utils.$("btnComplement").addEventListener("click", () => {
       const dna = this.getDNA();
-      if (!dna) { RMA.UI.toast("Chưa có DNA hợp lệ.", "bad"); return; }
+      if (!dna) {
+        RMA.UI.toast("Chưa có DNA hợp lệ.", "bad");
+        return;
+      }
       RMA.utils.$("dnaInput").value = RMA.DNA.complement(dna);
       this.analyze();
       RMA.UI.toast("Đã chuyển sang mạch bổ sung.");
     });
 
+    // Sự kiện các thí nghiệm mô phỏng
     RMA.utils.$("btnTranscribe").addEventListener("click", () => RMA.Experiments.transcribe(this));
     RMA.utils.$("btnTranslate").addEventListener("click", () => RMA.Experiments.translate(this));
     RMA.utils.$("btnMutation").addEventListener("click", () => RMA.Experiments.mutation(this));
     RMA.utils.$("temperature").addEventListener("input", () => RMA.Experiments.denaturation(this));
     RMA.utils.$("btnApplyMutation").addEventListener("click", () => RMA.Experiments.quickMutation(this));
 
-    RMA.utils.$("autoRotate").addEventListener("change", e => this.renderer.autoRotate = e.target.checked);
-    RMA.utils.$("showBackbone").addEventListener("change", e => this.renderer.showBackbone = e.target.checked);
-    RMA.utils.$("btnBonds").addEventListener("click", e => {
+    // Điều khiển mô hình 3D
+    RMA.utils.$("autoRotate").addEventListener("change", (e) => {
+      this.renderer.autoRotate = e.target.checked;
+    });
+
+    RMA.utils.$("showBackbone").addEventListener("change", (e) => {
+      this.renderer.showBackbone = e.target.checked;
+    });
+
+    RMA.utils.$("btnBonds").addEventListener("click", (e) => {
       this.renderer.showBonds = !this.renderer.showBonds;
       e.currentTarget.classList.toggle("active", this.renderer.showBonds);
     });
-    RMA.utils.$("btnLabels").addEventListener("click", e => {
+
+    RMA.utils.$("btnLabels").addEventListener("click", (e) => {
       this.renderer.showLabels = !this.renderer.showLabels;
       e.currentTarget.classList.toggle("active", this.renderer.showLabels);
     });
-    RMA.utils.$("btnZoomIn").addEventListener("click", () => this.renderer.zoom = RMA.utils.clamp(this.renderer.zoom * 1.15, 0.55, 2.5));
-    RMA.utils.$("btnZoomOut").addEventListener("click", () => this.renderer.zoom = RMA.utils.clamp(this.renderer.zoom * 0.87, 0.55, 2.5));
-    RMA.utils.$("btnStart").addEventListener("click", e => {
+
+    RMA.utils.$("btnZoomIn").addEventListener("click", () => {
+      this.renderer.zoom = RMA.utils.clamp(this.renderer.zoom * 1.15, 0.55, 2.5);
+    });
+
+    RMA.utils.$("btnZoomOut").addEventListener("click", () => {
+      this.renderer.zoom = RMA.utils.clamp(this.renderer.zoom * 0.87, 0.55, 2.5);
+    });
+
+    RMA.utils.$("btnStart").addEventListener("click", (e) => {
       this.renderer.running = !this.renderer.running;
       e.currentTarget.textContent = this.renderer.running ? "⏸ Tạm dừng" : "▶ Chạy mô phỏng";
       RMA.UI.toast(this.renderer.running ? "Mô phỏng đang chạy." : "Mô phỏng đã tạm dừng.");
     });
+
     RMA.utils.$("btnReset").addEventListener("click", () => this.reset());
 
-    document.addEventListener("keydown", e => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "enter") { e.preventDefault(); this.analyze(); }
-      if (e.key === "Escape" && document.activeElement?.tagName !== "TEXTAREA") this.renderer.dragging = false;
+    // Phím tắt hệ thống
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "enter") {
+        e.preventDefault();
+        this.analyze();
+      }
+      if (e.key === "Escape" && document.activeElement?.tagName !== "TEXTAREA") {
+        this.renderer.dragging = false;
+      }
     });
 
     this.analyze();
@@ -64,34 +102,46 @@ RMA.App = {
   },
 
   initVisualEffects() {
-    document.addEventListener("click", e => {
+    // Hiệu ứng gợn sóng khi bấm nút
+    document.addEventListener("click", (e) => {
       const btn = e.target.closest(".ripple-btn");
       if (!btn) return;
+
       const circle = document.createElement("span");
       const diameter = Math.max(btn.clientWidth, btn.clientHeight);
       const rect = btn.getBoundingClientRect();
+
       circle.style.width = circle.style.height = `${diameter}px`;
       circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
       circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
       circle.classList.add("ripple-circle");
+
       btn.querySelector(".ripple-circle")?.remove();
       btn.appendChild(circle);
     });
 
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    document.querySelectorAll(".reveal-on-scroll").forEach(el => observer.observe(el));
+    // Hiệu ứng xuất hiện khi cuộn trang
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll(".reveal-on-scroll").forEach((el) => observer.observe(el));
 
+    // Hiệu ứng hạt nền tương tác (Particle Background)
     const bgCanvas = document.getElementById("bgParticleCanvas");
     if (!bgCanvas) return;
+
     const ctx = bgCanvas.getContext("2d");
-    let w = 0, h = 0;
+    let w = 0;
+    let h = 0;
+
     const resizeBg = () => {
       w = bgCanvas.width = window.innerWidth;
       h = bgCanvas.height = window.innerHeight;
@@ -109,10 +159,12 @@ RMA.App = {
 
     const renderParticles = () => {
       ctx.clearRect(0, 0, w, h);
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
+
         if (p.x < 0 || p.x > w) p.vx *= -1;
         if (p.y < 0 || p.y > h) p.vy *= -1;
 
@@ -134,12 +186,15 @@ RMA.App = {
           }
         }
       }
+
       requestAnimationFrame(renderParticles);
     };
     renderParticles();
   },
 
-  getDNA() { return RMA.utils.cleanDNA(RMA.utils.$("dnaInput").value); },
+  getDNA() {
+    return RMA.utils.cleanDNA(RMA.utils.$("dnaInput").value);
+  },
 
   analyze() {
     const raw = RMA.utils.$("dnaInput").value;
@@ -151,6 +206,7 @@ RMA.App = {
       const message = !clean
         ? "Chuỗi DNA rỗng. Nhập tối thiểu một nucleotide A, T, G hoặc C."
         : `Ký tự không hợp lệ: ${RMA.utils.escapeHTML(invalid.join(", "))}. Chỉ chấp nhận A, T, G, C.`;
+
       RMA.UI.warning(message);
       RMA.UI.setMetrics(RMA.DNA.analyze(""));
       RMA.UI.professor('<div class="concept">Kiểm tra đầu vào</div><p>Vui lòng nhập đúng ký tự A, T, G, C (hỗ trợ FASTA).</p>');
@@ -159,6 +215,7 @@ RMA.App = {
       this.renderer.setSequence(RMA.CONFIG.demoDNA);
       return;
     }
+
     RMA.utils.$("dnaInput").value = clean;
     RMA.UI.warning(raw !== clean ? "Đã chuẩn hóa định dạng chuỗi DNA." : "");
     RMA.Experiments.analyzeDNA(this);
@@ -171,15 +228,18 @@ RMA.App = {
     RMA.utils.$("mutantInput").value = "ATGCGTACCGAACTGCGTACCGTAA";
     RMA.utils.$("temperature").value = 37;
     RMA.utils.$("tempValue").textContent = "37";
+
     this.renderer.yaw = 0.5;
     this.renderer.pitch = -0.18;
     this.renderer.zoom = 1;
     this.renderer.setTemperature(37);
     this.renderer.running = true;
+
     RMA.utils.$("btnStart").textContent = "⏸ Tạm dừng";
     this.analyze();
     RMA.Experiments.denaturation(this);
     RMA.UI.toast("Đã đặt lại phòng thí nghiệm.");
   }
 };
+
 window.addEventListener("DOMContentLoaded", () => RMA.App.init());

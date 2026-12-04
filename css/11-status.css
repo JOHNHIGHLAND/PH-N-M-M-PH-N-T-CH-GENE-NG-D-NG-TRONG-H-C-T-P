@@ -1,1 +1,18 @@
-.status-pill{margin-left:auto}.status-pill.running{color:var(--green);border-color:#54f2a766}.status-pill.warn{color:var(--yellow);border-color:#ffd45c66}.status-pill.error{color:var(--red);border-color:#ff5c7c66}
+.status-pill {
+  margin-left: auto;
+}
+
+.status-pill.running {
+  color: var(--green);
+  border-color: #54f2a766;
+}
+
+.status-pill.warn {
+  color: var(--yellow);
+  border-color: #ffd45c66;
+}
+
+.status-pill.error {
+  color: var(--red);
+  border-color: #ff5c7c66;
+}

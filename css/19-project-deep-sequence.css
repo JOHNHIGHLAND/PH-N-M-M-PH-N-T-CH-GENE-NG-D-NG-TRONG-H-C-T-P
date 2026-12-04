@@ -1,5 +1,6 @@
 /* 19-project-deep-sequence.css — Đồng bộ Dark Glassmorphism & Banner nghệ thuật */
-.project-report, .deep-sequence {
+.project-report,
+.deep-sequence {
   margin-top: 22px;
 }
 
@@ -53,10 +54,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('../assets/project-banner-bg.jpg');
+  background-image: url("../assets/project-banner-bg.jpg");
   background-size: cover;
   background-repeat: no-repeat;
-  background-size: cover;
   background-position: right center;
   opacity: 0.42;
   filter: saturate(1.15) contrast(1.05);
@@ -69,7 +69,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(8, 25, 44, 0.96) 0%, rgba(12, 42, 66, 0.88) 52%, rgba(11, 36, 59, 0.35) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(8, 25, 44, 0.96) 0%,
+    rgba(12, 42, 66, 0.88) 52%,
+    rgba(11, 36, 59, 0.35) 100%
+  );
   pointer-events: none;
   z-index: 1;
 }
@@ -84,7 +89,8 @@
   z-index: 2;
 }
 
-.project-kicker, .member-role {
+.project-kicker,
+.member-role {
   font-size: 11px;
   letter-spacing: 0.13em;
   font-weight: 800;
@@ -307,7 +313,8 @@
   gap: 8px;
 }
 
-.deep-card p, .deep-card li {
+.deep-card p,
+.deep-card li {
   font-size: 13px;
   line-height: 1.65;
   color: #b8cde0;
@@ -403,7 +410,8 @@
   color: #e2f3ff;
 }
 
-.frame-title span, .frame-row small {
+.frame-title span,
+.frame-row small {
   color: var(--muted);
 }
 
@@ -471,7 +479,8 @@
   min-width: 560px;
 }
 
-.deep-table th, .deep-table td {
+.deep-table th,
+.deep-table td {
   padding: 9px 10px;
   border-bottom: 1px solid #1e334d;
   text-align: left;
@@ -495,18 +504,37 @@
 }
 
 @media (max-width: 900px) {
-  .deep-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deep-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
-  .member-grid, .goal-grid, .report-facts { grid-template-columns: 1fr; }
-  .project-title-card { padding: 20px; }
+  .member-grid,
+  .goal-grid,
+  .report-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .project-title-card {
+    padding: 20px;
+  }
+
   .project-title-card::after {
-    background: linear-gradient(180deg, rgba(8, 25, 44, 0.94) 0%, rgba(11, 36, 59, 0.72) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(8, 25, 44, 0.94) 0%,
+      rgba(11, 36, 59, 0.72) 100%
+    );
   }
 }
 
 @media (max-width: 480px) {
-  .deep-metric-grid { grid-template-columns: 1fr; }
-  .base-row { grid-template-columns: 20px 1fr 85px; }
+  .deep-metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .base-row {
+    grid-template-columns: 20px 1fr 85px;
+  }
 }

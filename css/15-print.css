@@ -1,1 +1,25 @@
-@media print{body{background:#fff;color:#111}.topbar,.hero-actions,.canvas-wrap,.dna-controls{display:none!important}.panel{box-shadow:none;border:1px solid #aaa;background:#fff;color:#111}.lab-grid{display:block}.panel{margin-bottom:10px}}
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+  }
+
+  .topbar,
+  .hero-actions,
+  .canvas-wrap,
+  .dna-controls {
+    display: none !important;
+  }
+
+  .panel {
+    box-shadow: none;
+    border: 1px solid #aaa;
+    background: #fff;
+    color: #111;
+    margin-bottom: 10px;
+  }
+
+  .lab-grid {
+    display: block;
+  }
+}
