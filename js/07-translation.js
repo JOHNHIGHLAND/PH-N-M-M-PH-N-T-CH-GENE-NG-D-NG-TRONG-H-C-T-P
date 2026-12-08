@@ -1,4 +1,5 @@
 RMA.Translation = {
+<<<<<<< HEAD
   codonsFrom(mrna, frame = 0){
     const rna = RMA.utils.cleanRNA(mrna);
     return RMA.utils.chunk(rna.slice(Number(frame)), 3).filter(c => c.length === 3);
@@ -63,17 +64,68 @@ RMA.Translation = {
       frame: f,
       codons,
       codonDetails,
+=======
+  codonsFrom(mrna, frame = 0) {
+    const rna = RMA.utils.cleanRNA(mrna);
+    return RMA.utils
+      .chunk(rna.slice(Number(frame)), 3)
+      .filter((codon) => codon.length === 3);
+  },
+
+  translate(mrna, frame = 0) {
+    const rna = RMA.utils.cleanRNA(mrna);
+    const codons = this.codonsFrom(rna, frame);
+    const firstStart = codons.indexOf("AUG");
+
+    if (firstStart < 0) {
+      return {
+        mrna: rna,
+        frame: Number(frame),
+        codons,
+        started: false,
+        complete: false,
+        startIndex: -1,
+        stopIndex: -1,
+        aminoAcids: [],
+        count: 0,
+        stopCodon: null
+      };
+    }
+
+    const peptide = [];
+    let stopIndex = -1;
+    let stopCodon = null;
+
+    for (let i = firstStart; i < codons.length; i++) {
+      const codon = codons[i];
+      if (RMA.GENETIC_CODE[codon][0] === "STOP") {
+        stopIndex = i;
+        stopCodon = codon;
+        break;
+      }
+      peptide.push(RMA.GENETIC_CODE[codon]);
+    }
+
+    return {
+      mrna: rna,
+      frame: Number(frame),
+      codons,
+>>>>>>> 9281ee291a0927dad800d824bf3c9a36ece161d8
       started: true,
       complete: stopIndex >= 0,
       startIndex: firstStart,
       stopIndex,
       stopCodon,
       aminoAcids: peptide,
+<<<<<<< HEAD
       count: peptide.length,
       oneLetterSeq: peptide.map(a => a[2]).join(""),
       threeLetterSeq: peptide.map(a => a[0]).join(" – "),
       molecularWeightDa: Number(molecularWeightDa.toFixed(2)),
       peptideBonds: Math.max(0, peptide.length - 1)
+=======
+      count: peptide.length
+>>>>>>> 9281ee291a0927dad800d824bf3c9a36ece161d8
     };
   },
 

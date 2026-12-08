@@ -1,4 +1,5 @@
 RMA.Transcription = {
+<<<<<<< HEAD
   run(sequence, strandType = "template", inputDirection = "3to5"){
     const dna = RMA.utils.cleanDNA(sequence);
     if (!dna) return "";
@@ -70,5 +71,25 @@ RMA.Transcription = {
       ? " Ở sinh vật nhân thực, tiền mRNA được gắn mũ 7-methylguanosine ở đầu 5' và đuôi Poly-A ở đầu 3' trước khi rời nhân."
       : " Ở sinh vật nhân sơ, mRNA vừa phiên mã xong có thể tham gia dịch mã ngay lập tức.";
     return baseText + orgNote;
+=======
+  run(sequence, strandType = "coding") {
+    const dna = RMA.utils.cleanDNA(sequence);
+
+    if (strandType === "coding") {
+      return dna.replaceAll("T", "U");
+    }
+
+    return dna
+      .split("")
+      .map((base) => RMA.CONFIG.mrnaComplement[base])
+      .join("");
+  },
+
+  explain(strandType) {
+    if (strandType === "coding") {
+      return "Mạch mã hóa có cùng trình tự với mRNA, chỉ khác T được thay bằng U.";
+    }
+    return "Mạch khuôn được đọc theo chiều 3'→5'; mRNA được tổng hợp bổ sung theo chiều 5'→3'.";
+>>>>>>> 9281ee291a0927dad800d824bf3c9a36ece161d8
   }
 };
