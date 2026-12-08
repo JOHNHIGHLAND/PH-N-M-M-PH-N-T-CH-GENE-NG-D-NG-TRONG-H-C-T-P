@@ -1,8 +1,6 @@
 window.RMA = window.RMA || {};
-
 RMA.CONFIG = {
   demoDNA: "ATGCGTACTGAACTGCGTACCGTAA",
-<<<<<<< HEAD
   dnaPresets: {
     demo: {
       name: "Mẫu chuẩn phòng thí nghiệm",
@@ -45,27 +43,6 @@ RMA.CONFIG = {
   mrnaComplement: { A:"U", T:"A", G:"C", C:"G" },
   trnaComplement: { A:"U", U:"A", G:"C", C:"G" },
   stopCodons: ["UAA","UAG","UGA"],
-=======
-  baseColors: {
-    A: "#ff5c7c",
-    T: "#4d9dff",
-    G: "#54f2a7",
-    C: "#ffd45c"
-  },
-  complementary: {
-    A: "T",
-    T: "A",
-    G: "C",
-    C: "G"
-  },
-  mrnaComplement: {
-    A: "U",
-    T: "A",
-    G: "C",
-    C: "G"
-  },
-  stopCodons: ["UAA", "UAG", "UGA"],
->>>>>>> 9281ee291a0927dad800d824bf3c9a36ece161d8
   baseRadius: 2.5,
   helixStep: 0.48,
   angleStep: 0.62,

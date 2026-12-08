@@ -1,11 +1,7 @@
 RMA.Mutation = {
   alignSequences(seqA, seqB) {
-    const n = seqA.length;
-    const m = seqB.length;
-    const matchScore = 2;
-    const mismatchScore = -1;
-    const gapPenalty = -2;
-
+    const n = seqA.length, m = seqB.length;
+    const matchScore = 2, mismatchScore = -1, gapPenalty = -2;
     const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
 
     for (let i = 0; i <= n; i++) dp[i][0] = i * gapPenalty;
@@ -13,28 +9,20 @@ RMA.Mutation = {
 
     for (let i = 1; i <= n; i++) {
       for (let j = 1; j <= m; j++) {
-        const isMatch = seqA[i - 1] === seqB[j - 1];
-        const diag = dp[i - 1][j - 1] + (isMatch ? matchScore : mismatchScore);
+        const diag = dp[i - 1][j - 1] + (seqA[i - 1] === seqB[j - 1] ? matchScore : mismatchScore);
         const up = dp[i - 1][j] + gapPenalty;
         const left = dp[i][j - 1] + gapPenalty;
         dp[i][j] = Math.max(diag, up, left);
       }
     }
 
-    let i = n;
-    let j = m;
-    let alignedA = "";
-    let alignedB = "";
-
+    let i = n, j = m;
+    let alignedA = "", alignedB = "";
     while (i > 0 || j > 0) {
-      const isMatch = i > 0 && j > 0 && seqA[i - 1] === seqB[j - 1];
-      const diagScore = dp[i - 1]?.[j - 1] + (isMatch ? matchScore : mismatchScore);
-
-      if (i > 0 && j > 0 && dp[i][j] === diagScore) {
+      if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + (seqA[i - 1] === seqB[j - 1] ? matchScore : mismatchScore)) {
         alignedA = seqA[i - 1] + alignedA;
         alignedB = seqB[j - 1] + alignedB;
-        i--;
-        j--;
+        i--; j--;
       } else if (i > 0 && dp[i][j] === dp[i - 1][j] + gapPenalty) {
         alignedA = seqA[i - 1] + alignedA;
         alignedB = "-" + alignedB;
@@ -45,71 +33,35 @@ RMA.Mutation = {
         j--;
       }
     }
-
-    return {
-      alignedA,
-      alignedB,
-      score: dp[n][m]
-    };
+    return { alignedA, alignedB, score: dp[n][m] };
   },
 
   compare(reference, mutant) {
-    const a = RMA.utils.cleanDNA(reference);
-    const b = RMA.utils.cleanDNA(mutant);
-
-    // 1. Không có đột biến
+    const a = RMA.utils.cleanDNA(reference), b = RMA.utils.cleanDNA(mutant);
     if (a === b) {
-      return {
-        type: "none",
-        positions: [],
-        delta: 0,
-        reference: a,
-        mutant: b,
-        frameshift: false,
-        description: "Hai chuỗi giống hệt nhau."
-      };
+      return { type: "none", positions: [], delta: 0, reference: a, mutant: b, frameshift: false, description: "Hai chuỗi giống hệt nhau." };
     }
 
-    // 2. Đột biến thay thế (cùng chiều dài)
     if (a.length === b.length) {
       const positions = [];
       for (let i = 0; i < a.length; i++) {
         if (a[i] !== b[i]) {
-          const codonStart = Math.floor(i / 3) * 3;
           positions.push({
-            position: i + 1,
-            reference: a[i],
-            mutant: b[i],
-            codonIndex: Math.floor(i / 3) + 1,
-            nucleotideInCodon: (i % 3) + 1,
-            codonReference: a.slice(codonStart, codonStart + 3),
-            codonMutant: b.slice(codonStart, codonStart + 3)
+            position: i + 1, reference: a[i], mutant: b[i],
+            codonIndex: Math.floor(i / 3) + 1, nucleotideInCodon: (i % 3) + 1,
+            codonReference: a.slice(Math.floor(i / 3) * 3, Math.floor(i / 3) * 3 + 3),
+            codonMutant: b.slice(Math.floor(i / 3) * 3, Math.floor(i / 3) * 3 + 3)
           });
         }
       }
-      return {
-        type: "substitution",
-        positions,
-        delta: 0,
-        reference: a,
-        mutant: b,
-        frameshift: false
-      };
+      return { type: "substitution", positions, delta: 0, reference: a, mutant: b, frameshift: false };
     }
 
-    // 3. Kiểm tra thêm/mất đoạn đơn lẻ (Single Indel)
     let prefix = 0;
-    while (prefix < Math.min(a.length, b.length) && a[prefix] === b[prefix]) {
-      prefix++;
-    }
-
+    while (prefix < Math.min(a.length, b.length) && a[prefix] === b[prefix]) prefix++;
     let suffix = 0;
-    while (
-      suffix < Math.min(a.length - prefix, b.length - prefix) &&
-      a[a.length - 1 - suffix] === b[b.length - 1 - suffix]
-    ) {
-      suffix++;
-    }
+    while (suffix < Math.min(a.length - prefix, b.length - prefix) &&
+          a[a.length - 1 - suffix] === b[b.length - 1 - suffix]) suffix++;
 
     const removed = a.slice(prefix, a.length - suffix);
     const added = b.slice(prefix, b.length - suffix);
@@ -121,48 +73,28 @@ RMA.Mutation = {
       const pos = Math.min(prefix + 1, Math.max(1, a.length + (singleInsertion ? 1 : 0)));
       return {
         type: singleInsertion ? "insertion" : "deletion",
-        positions: [
-          {
-            position: pos,
-            reference: removed || "",
-            mutant: added || "",
-            codonIndex: Math.floor(prefix / 3) + 1,
-            nucleotideInCodon: (prefix % 3) + 1
-          }
-        ],
-        delta: b.length - a.length,
-        indelLength: len,
-        reference: a,
-        mutant: b,
+        positions: [{
+          position: pos, reference: removed || "", mutant: added || "",
+          codonIndex: Math.floor(prefix / 3) + 1, nucleotideInCodon: (prefix % 3) + 1
+        }],
+        delta: b.length - a.length, indelLength: len, reference: a, mutant: b,
         frameshift: len % 3 !== 0
       };
     }
 
-    // 4. Đột biến phức tạp (dùng thuật toán Needleman-Wunsch)
     const aln = this.alignSequences(a, b);
     const positions = [];
     let refIdx = 0;
-
     for (let k = 0; k < aln.alignedA.length; k++) {
-      const ca = aln.alignedA[k];
-      const cb = aln.alignedB[k];
-
+      const ca = aln.alignedA[k], cb = aln.alignedB[k];
       if (ca !== "-") refIdx++;
       if (ca !== cb) {
-        const zeroBasedRef = Math.max(0, refIdx - 1);
         positions.push({
           position: Math.max(1, refIdx),
-<<<<<<< HEAD
           reference: ca === "-" ? "(thêm)" : ca,
           mutant: cb === "-" ? "(mất)" : cb,
           codonIndex: Math.floor(Math.max(0, refIdx - 1) / 3) + 1,
           nucleotideInCodon: (Math.max(0, refIdx - 1) % 3) + 1
-=======
-          reference: ca === "-" ? "(chèn)" : ca,
-          mutant: cb === "-" ? "(xóa)" : cb,
-          codonIndex: Math.floor(zeroBasedRef / 3) + 1,
-          nucleotideInCodon: (zeroBasedRef % 3) + 1
->>>>>>> 9281ee291a0927dad800d824bf3c9a36ece161d8
         });
       }
     }
@@ -183,43 +115,16 @@ RMA.Mutation = {
 
   proteinEffect(reference, mutant, frame = 0, strandType = "template", inputDirection = "3to5") {
     const comparison = this.compare(reference, mutant);
-<<<<<<< HEAD
     const refMrna = RMA.Transcription.run(reference, strandType, inputDirection);
     const mutMrna = RMA.Transcription.run(mutant, strandType, inputDirection);
     const r = RMA.Translation.translate(refMrna, frame), m = RMA.Translation.translate(mutMrna, frame);
     if (!r.started || !m.started) return { label: "Chưa đủ dữ kiện dịch mã (thiếu AUG)", reference: r, mutant: m };
-=======
-    const refMrna = RMA.Transcription.run(reference, "coding");
-    const mutMrna = RMA.Transcription.run(mutant, "coding");
->>>>>>> 9281ee291a0927dad800d824bf3c9a36ece161d8
 
-    const r = RMA.Translation.translate(refMrna, frame);
-    const m = RMA.Translation.translate(mutMrna, frame);
-
-    if (!r.started || !m.started) {
-      return {
-        label: "Chưa đủ dữ kiện dịch mã (thiếu AUG)",
-        reference: r,
-        mutant: m
-      };
-    }
-
-    const refAA = r.aminoAcids.map((x) => x[0]);
-    const mutAA = m.aminoAcids.map((x) => x[0]);
-
-    if (r.stopCodon && !m.stopCodon) {
-      return { label: "Stop-loss — mất mã kết thúc", reference: r, mutant: m };
-    }
-    if (!r.stopCodon && m.stopCodon) {
-      return { label: "Nonsense — xuất hiện mã kết thúc sớm", reference: r, mutant: m };
-    }
-    if (refAA.join("-") === mutAA.join("-")) {
-      return { label: "Silent — đột biến im lặng (không đổi chuỗi aa)", reference: r, mutant: m };
-    }
-    if (comparison.frameshift) {
-      return { label: "Frameshift — lệch khung đọc làm biến đổi toàn bộ chuỗi aa phía sau", reference: r, mutant: m };
-    }
-
+    const refAA = r.aminoAcids.map(x => x[0]), mutAA = m.aminoAcids.map(x => x[0]);
+    if (r.stopCodon && !m.stopCodon) return { label: "Stop-loss — mất mã kết thúc", reference: r, mutant: m };
+    if (!r.stopCodon && m.stopCodon) return { label: "Nonsense — xuất hiện mã kết thúc sớm", reference: r, mutant: m };
+    if (refAA.join("-") === mutAA.join("-")) return { label: "Silent — đột biến im lặng (không đổi chuỗi aa)", reference: r, mutant: m };
+    if (comparison.frameshift) return { label: "Frameshift — lệch khung đọc làm biến đổi toàn bộ chuỗi aa phía sau", reference: r, mutant: m };
     return { label: "Missense — thay đổi thành phần amino acid", reference: r, mutant: m };
   }
 };

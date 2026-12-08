@@ -1,23 +1,15 @@
 (() => {
   "use strict";
-
   const $ = (id) => document.getElementById(id);
   const example = "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG";
   let lastReport = "";
 
-  const escapeHTML = (value) =>
-    String(value).replace(/[&<>"']/g, (ch) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[ch]));
+  const escapeHTML = (value) => String(value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
 
   function parseDNA(raw) {
-    const lines = String(raw || "")
-      .split(/\r?\n/)
-      .filter((line) => !line.trim().startsWith(">"));
+    const lines = String(raw || "").split(/\r?\n/).filter(line => !line.trim().startsWith(">"));
     const sequence = lines.join("").replace(/\s+/g, "").toUpperCase();
     const invalid = [...new Set(sequence.match(/[^ATGC]/g) || [])];
     return { sequence, invalid };
@@ -25,7 +17,7 @@
 
   function complement(seq) {
     const map = { A: "T", T: "A", G: "C", C: "G" };
-    return [...seq].map((base) => map[base]).join("");
+    return [...seq].map(base => map[base]).join("");
   }
 
   function reverseComplement(seq) {
@@ -34,8 +26,7 @@
 
   function advancedStats(seq) {
     const count = { A: 0, T: 0, G: 0, C: 0 };
-    [...seq].forEach((base) => count[base]++);
-
+    [...seq].forEach(base => count[base]++);
     const n = seq.length;
     const gc = n ? ((count.G + count.C) / n) * 100 : 0;
     const at = n ? ((count.A + count.T) / n) * 100 : 0;
@@ -44,29 +35,21 @@
 
     let tm = 0;
     if (n > 0) {
-      tm =
-        n < 14
-          ? (count.A + count.T) * 2 + (count.G + count.C) * 4
-          : 64.9 + (41 * (count.G + count.C - 16.4)) / n;
+      tm = n < 14
+        ? (count.A + count.T) * 2 + (count.G + count.C) * 4
+        : 64.9 + (41 * (count.G + count.C - 16.4)) / n;
     }
 
-    const mwSingle =
-      count.A * 313.21 +
-      count.T * 304.2 +
-      count.G * 329.21 +
-      count.C * 289.18 +
-      (n > 0 ? 79.0 : 0);
+    const mwSingle = count.A * 313.21 + count.T * 304.2 + count.G * 329.21 + count.C * 289.18 + (n > 0 ? 79.0 : 0);
     const mwDouble = n * 617.96 + (n > 0 ? 36.04 : 0);
 
     let cpgCount = 0;
     for (let i = 0; i < n - 1; i++) {
       if (seq[i] === "C" && seq[i + 1] === "G") cpgCount++;
     }
-
-    const cpgRatio =
-      count.C > 0 && count.G > 0 && n > 0
-        ? (cpgCount * n) / (count.C * count.G)
-        : 0;
+    const cpgRatio = (count.C > 0 && count.G > 0 && n > 0)
+      ? (cpgCount * n) / (count.C * count.G)
+      : 0;
 
     return { count, length: n, gc, at, h, nm, tm, mwSingle, mwDouble, cpgCount, cpgRatio };
   }
@@ -82,7 +65,7 @@
       { name: "Vị trí cắt BamHI", regex: /GGATCC/g }
     ];
 
-    patterns.forEach((p) => {
+    patterns.forEach(p => {
       let match;
       while ((match = p.regex.exec(seq)) !== null) {
         motifs.push({ name: p.name, pos: match.index + 1, seq: match[0] });
@@ -121,17 +104,12 @@
     for (let frame = 0; frame < 3; frame++) {
       for (let i = frame; i + 2 < seq.length; i += 3) {
         if (seq.slice(i, i + 3) !== "ATG") continue;
-
         for (let j = i + 3; j + 2 < seq.length; j += 3) {
           if (["TAA", "TAG", "TGA"].includes(seq.slice(j, j + 3))) {
             const codons = translateFrame(seq.slice(i, j), 0);
             found.push({
-              frame: frame + 1,
-              start: i + 1,
-              end: j + 3,
-              codons: codons.length,
-              protein: codons.map((c) => c.short).join("-"),
-              stop: seq.slice(j, j + 3)
+              frame: frame + 1, start: i + 1, end: j + 3, codons: codons.length,
+              protein: codons.map(c => c.short).join("-"), stop: seq.slice(j, j + 3)
             });
             break;
           }
@@ -146,30 +124,16 @@
     for (let offset = 0; offset < 3; offset++) {
       const codons = translateFrame(seq, offset);
       const full = codons.length;
-      const stops = codons.filter((c) => c.short === "STOP").length;
-      const starts = codons.filter((c) => c.codon === "AUG").length;
+      const stops = codons.filter(c => c.short === "STOP").length;
+      const starts = codons.filter(c => c.codon === "AUG").length;
       const remainder = (seq.length - offset) % 3;
-
-      frames.push({
-        label: `${strandLabel} (+${offset + 1})`,
-        codons,
-        full,
-        stops,
-        starts,
-        remainder
-      });
+      frames.push({ label: `${strandLabel} (+${offset + 1})`, codons, full, stops, starts, remainder });
     }
     return frames;
   }
 
   function metric(label, value, detail = "") {
-    return `
-      <div class="deep-metric">
-        <span>${label}</span>
-        <strong>${value}</strong>
-        <small>${detail}</small>
-      </div>
-    `;
+    return `<div class="deep-metric"><span>${label}</span><strong>${value}</strong><small>${detail}</small></div>`;
   }
 
   function analyze(seq) {
@@ -183,17 +147,9 @@
     const motifData = detectMotifs(seq);
     const n = seq.length;
 
-    const baseBars = Object.entries(s.count)
-      .map(
-        ([base, count]) => `
-          <div class="base-row">
-            <span>${base}</span>
-            <div class="base-track"><i style="width:${n ? (count / n) * 100 : 0}%"></i></div>
-            <b>${count} (${n ? ((count / n) * 100).toFixed(1) : "0.0"}%)</b>
-          </div>
-        `
-      )
-      .join("");
+    const baseBars = Object.entries(s.count).map(([base, count]) =>
+      `<div class="base-row"><span>${base}</span><div class="base-track"><i style="width:${n ? count / n * 100 : 0}%"></i></div><b>${count} (${n ? (count / n * 100).toFixed(1) : "0.0"}%)</b></div>`
+    ).join("");
 
     let report = `RMA GENE LAB — BÁO CÁO PHÂN TÍCH TRÌNH TỰ\n`;
     report += `Chuỗi (${n} nt): ${seq}\n`;
@@ -202,82 +158,24 @@
     report += `Mạch bổ sung 3'->5': ${comp}\n`;
     report += `ORF tìm thấy: ${orfs.length + revOrfs.length}\n`;
 
-    const frameHTML = [...forwardFrames, ...reverseFrames]
-      .map((frame) => {
-        const shown = frame.codons
-          .slice(0, 36)
-          .map((c) => {
-            const cls = c.codon === "AUG" ? "is-start" : c.short === "STOP" ? "is-stop" : "";
-            return `<span class="codon-chip ${cls}" title="Vị trí ${c.start}">${c.codon}<b>${c.short}</b></span>`;
-          })
-          .join("");
-
-        return `
-          <div class="frame-row">
-            <div class="frame-title">
-              <b>${frame.label}</b>
-              <span>${frame.full} codon · ${frame.starts} AUG · ${frame.stops} STOP · dư ${frame.remainder} nt</span>
-            </div>
-            <div class="codon-list">${shown || "Không đủ 1 codon"}</div>
-          </div>
-        `;
-      })
-      .join("");
+    const frameHTML = [...forwardFrames, ...reverseFrames].map(frame => {
+      const shown = frame.codons.slice(0, 36).map(c => {
+        const cls = c.codon === "AUG" ? "is-start" : c.short === "STOP" ? "is-stop" : "";
+        return `<span class="codon-chip ${cls}" title="Vị trí ${c.start}">${c.codon}<b>${c.short}</b></span>`;
+      }).join("");
+      return `<div class="frame-row"><div class="frame-title"><b>${frame.label}</b><span>${frame.full} codon · ${frame.starts} AUG · ${frame.stops} STOP · dư ${frame.remainder} nt</span></div><div class="codon-list">${shown || "Không đủ 1 codon"}</div></div>`;
+    }).join("");
 
     const orfRows = [
-      ...orfs.map((x) => ({ ...x, strand: "Mạch nhập" })),
-      ...revOrfs.map((x) => ({ ...x, strand: "Mạch bổ sung ngược" }))
+      ...orfs.map(x => ({ ...x, strand: "Mạch nhập" })),
+      ...revOrfs.map(x => ({ ...x, strand: "Mạch bổ sung ngược" }))
     ];
-
     const orfHTML = orfRows.length
-      ? `
-          <div class="table-scroll">
-            <table class="deep-table">
-              <thead>
-                <tr>
-                  <th>Mạch</th>
-                  <th>Khung</th>
-                  <th>Tọa độ</th>
-                  <th>Số aa</th>
-                  <th>STOP</th>
-                  <th>Chuỗi Peptide</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${orfRows
-                  .map(
-                    (o) => `
-                      <tr>
-                        <td>${o.strand}</td>
-                        <td>+${o.frame}</td>
-                        <td>${o.start}–${o.end}</td>
-                        <td>${o.codons}</td>
-                        <td>${o.stop}</td>
-                        <td>${o.protein}</td>
-                      </tr>
-                    `
-                  )
-                  .join("")}
-              </tbody>
-            </table>
-          </div>
-        `
+      ? `<div class="table-scroll"><table class="deep-table"><thead><tr><th>Mạch</th><th>Khung</th><th>Tọa độ</th><th>Số aa</th><th>STOP</th><th>Chuỗi Peptide</th></tr></thead><tbody>${orfRows.map(o => `<tr><td>${o.strand}</td><td>+${o.frame}</td><td>${o.start}–${o.end}</td><td>${o.codons}</td><td>${o.stop}</td><td>${o.protein}</td></tr>`).join("")}</tbody></table></div>`
       : `<p>Không phát hiện vùng đọc mở (ORF) hoàn chỉnh từ ATG đến TAA/TAG/TGA trên chuỗi này.</p>`;
 
     const motifHTML = motifData.motifs.length
-      ? `
-          <div class="motif-tags">
-            ${motifData.motifs
-              .map(
-                (m) => `
-                  <span class="motif-badge">
-                    <strong>${m.name}</strong> · Vị trí ${m.pos} (<code>${m.seq}</code>)
-                  </span>
-                `
-              )
-              .join("")}
-          </div>
-        `
+      ? `<div class="motif-tags">${motifData.motifs.map(m => `<span class="motif-badge"><strong>${m.name}</strong> · Vị trí ${m.pos} (<code>${m.seq}</code>)</span>`).join("")}</div>`
       : `<p>Không phát hiện motif điều hòa phổ biến (TATA, CAAT, Kozak, Poly-A, EcoRI, BamHI).</p>`;
 
     const html = `
@@ -291,14 +189,7 @@
       <div class="deep-card">
         <h3>1. Thành phần Nucleotide &amp; Đặc tính hóa lý</h3>
         <div class="base-bars">${baseBars}</div>
-        <p>
-          Tỉ số CpG Obs/Exp đạt <b>${s.cpgRatio.toFixed(2)}</b> (${s.cpgCount} cặp CpG). 
-          ${
-            motifData.hasHairpinRisk
-              ? "Phát hiện đoạn lặp đảo chiều có khả năng tạo cấu trúc kẹp tóc (hairpin)."
-              : "Cấu trúc mạch thẳng ổn định, ít nguy cơ tự bắt cặp kẹp tóc."
-          }
-        </p>
+        <p>Tỉ số CpG Obs/Exp đạt <b>${s.cpgRatio.toFixed(2)}</b> (${s.cpgCount} cặp CpG). ${motifData.hasHairpinRisk ? "Phát hiện đoạn lặp đảo chiều có khả năng tạo cấu trúc kẹp tóc (hairpin)." : "Cấu trúc mạch thẳng ổn định, ít nguy cơ tự bắt cặp kẹp tóc."}</p>
       </div>
 
       <div class="deep-card">
@@ -336,7 +227,6 @@
       output.innerHTML = "";
       return;
     }
-
     if (parsed.invalid.length) {
       error.textContent = `Ký tự không hợp lệ: ${parsed.invalid.join(", ")}. Chỉ chấp nhận A, T, G, C.`;
       error.classList.remove("hidden");
@@ -352,21 +242,14 @@
 
   function initDeepSequence() {
     $("runDeepDNA")?.addEventListener("click", run);
-
     $("loadDeepExample")?.addEventListener("click", () => {
       $("deepDNAInput").value = example;
       run();
     });
-
     $("copyDeepDNA")?.addEventListener("click", async () => {
-      if (!lastReport) {
-        run();
-        if (!lastReport) return;
-      }
-
-      try {
-        await navigator.clipboard.writeText(lastReport);
-      } catch {
+      if (!lastReport) { run(); if (!lastReport) return; }
+      try { await navigator.clipboard.writeText(lastReport); }
+      catch {
         const box = document.createElement("textarea");
         box.value = lastReport;
         document.body.append(box);
@@ -374,10 +257,9 @@
         document.execCommand("copy");
         box.remove();
       }
-
       const button = $("copyDeepDNA");
       button.textContent = "Đã sao chép ✓";
-      setTimeout(() => (button.textContent = "Sao chép báo cáo"), 1600);
+      setTimeout(() => button.textContent = "Sao chép báo cáo", 1600);
     });
 
     if ($("deepDNAInput")?.value?.trim()) {
