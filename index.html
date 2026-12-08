@@ -58,8 +58,23 @@
       <section class="lab-grid">
         <aside class="left-column">
           <div class="panel reveal-on-scroll">
-            <div class="panel-title"><span>🧬</span> Dữ liệu DNA</div>
-            <label class="field-label" for="dnaInput">Chuỗi DNA 5' → 3'</label>
+            <div class="panel-title">
+              <span>🧬</span> Dữ liệu DNA
+              <div class="panel-tools">
+                <button class="btn small ripple-btn" id="btnToggleDir" title="Chuyển chiều đọc chuỗi nhập vào (3'→5' hoặc 5'→3')">3' → 5'</button>
+              </div>
+            </div>
+            <label class="field-label" for="dnaSampleSelect">Thư viện mạch DNA mẫu</label>
+            <select id="dnaSampleSelect" class="select">
+              <option value="demo">Mẫu chuẩn phòng thí nghiệm (3' → 5')</option>
+              <option value="insulin">Gen Insulin người — Mạch khuôn (3' → 5')</option>
+              <option value="globin">Gen β-Globin — Mạch khuôn (3' → 5')</option>
+              <option value="gfp">Gen GFP huỳnh quang xanh — Mạch khuôn (3' → 5')</option>
+              <option value="promoter">Vùng Promoter + TATA Box (3' → 5')</option>
+              <option value="lacz">Gen LacZ (E. coli) — Mạch khuôn (3' → 5')</option>
+              <option value="p53">Gen p53 ức chế khối u — Mạch khuôn (3' → 5')</option>
+            </select>
+            <label class="field-label" for="dnaInput" id="dnaInputLabel">Chuỗi DNA 3' → 5' (Mạch khuôn)</label>
             <textarea id="dnaInput" spellcheck="false">ATGCGTACTGAACTGCGTACCGTAA</textarea>
             <div class="row">
               <button class="btn small primary ripple-btn" id="btnAnalyze">Phân tích</button>
@@ -69,6 +84,7 @@
             <div class="row compact-actions">
               <button class="btn small ripple-btn" id="btnCopyDNA">Sao chép</button>
               <button class="btn small ripple-btn" id="btnComplement">Mạch bổ sung</button>
+              <button class="btn small ripple-btn" id="btnReverse" title="Đảo ngược trình tự và đổi chiều 3'↔5'">⇄ Đảo chiều</button>
             </div>
             <div id="sequenceWarning" class="warning hidden"></div>
             <div class="mini-note scientific-note">Hỗ trợ định dạng FASTA và chuỗi A/T/G/C chuẩn.</div>
@@ -87,8 +103,22 @@
             <div class="tab-panel active" data-panel="analysis">
               <div class="metric-grid" id="metrics"></div>
               <div class="strand-preview" id="strandPreview">
-                <div><span class="strand-label">Mạch nhập 5′→3′</span><code id="strandInputPreview">—</code></div>
-                <div><span class="strand-label">Mạch bổ sung 3′→5′</span><code id="strandComplementPreview">—</code></div>
+                <div>
+                  <div class="strand-head"><span class="strand-label" id="strandInputLabel">1. Mạch nhập (3′ → 5′)</span><button class="mini-copy-btn" data-copy-target="strandInputPreview" title="Sao chép mạch này">📋</button></div>
+                  <code id="strandInputPreview">—</code>
+                </div>
+                <div>
+                  <div class="strand-head"><span class="strand-label" id="strandComplementLabel">2. Mạch bổ sung đối song (5′ → 3′)</span><button class="mini-copy-btn" data-copy-target="strandComplementPreview" title="Sao chép mạch này">📋</button></div>
+                  <code id="strandComplementPreview">—</code>
+                </div>
+                <div>
+                  <div class="strand-head"><span class="strand-label" id="strandReverseLabel">3. Mạch đảo ngược trình tự (5′ → 3′)</span><button class="mini-copy-btn" data-copy-target="strandReversePreview" title="Sao chép mạch này">📋</button></div>
+                  <code id="strandReversePreview">—</code>
+                </div>
+                <div>
+                  <div class="strand-head"><span class="strand-label" id="strandRevCompLabel">4. Mạch bổ sung đảo chiều / Reverse Complement (3′ → 5′)</span><button class="mini-copy-btn" data-copy-target="strandRevCompPreview" title="Sao chép mạch này">📋</button></div>
+                  <code id="strandRevCompPreview">—</code>
+                </div>
               </div>
               <div class="mini-note">A–T: 2 liên kết H · G–C: 3 liên kết H · 0,34 nm/bp.</div>
             </div>
@@ -96,37 +126,51 @@
             <div class="tab-panel" data-panel="transcription">
               <label class="field-label">Loại mạch đầu vào</label>
               <select id="strandType" class="select">
-                <option value="coding">Mạch mã hóa 5' → 3'</option>
-                <option value="template">Mạch khuôn 3' → 5'</option>
+                <option value="template" selected>Mạch khuôn 3' → 5' (Template strand)</option>
+                <option value="coding">Mạch mã hóa 5' → 3' (Coding strand)</option>
+              </select>
+              <label class="field-label">Hệ thống sinh vật (Xử lý sau phiên mã)</label>
+              <select id="organismType" class="select">
+                <option value="prokaryote" selected>Sinh vật nhân sơ (mRNA trực tiếp)</option>
+                <option value="eukaryote">Sinh vật nhân thực (Gắn mũ 5'-m7G &amp; đuôi Poly-A)</option>
               </select>
               <button class="btn primary full ripple-btn" id="btnTranscribe">▶ Phiên mã DNA → mRNA</button>
               <div class="sequence-box">
-                <div class="sequence-label">mRNA</div>
+                <div class="sequence-label">Đối chiếu 2 mạch DNA &amp; mRNA (5' → 3')</div>
+                <div id="transcriptionAlignment" class="tx-alignment">—</div>
+              </div>
+              <div class="sequence-box">
+                <div class="strand-head">
+                  <div class="sequence-label" style="margin:0;">mRNA tạo thành (5' → 3')</div>
+                  <button class="mini-copy-btn" id="btnCopyMRNA" title="Sao chép mRNA">📋</button>
+                </div>
                 <code id="mrnaOutput">—</code>
               </div>
+              <div id="transcriptionDetails" class="result-card"></div>
             </div>
 
             <div class="tab-panel" data-panel="translation">
-              <label class="field-label">Khung đọc</label>
+              <label class="field-label">Khung đọc (mRNA 5' → 3')</label>
               <select id="readingFrame" class="select">
-                <option value="0">+1</option>
-                <option value="1">+2</option>
-                <option value="2">+3</option>
+                <option value="0">Khung +1 (bắt đầu từ nucleotide 1)</option>
+                <option value="1">Khung +2 (bắt đầu từ nucleotide 2)</option>
+                <option value="2">Khung +3 (bắt đầu từ nucleotide 3)</option>
               </select>
-              <button class="btn primary full ripple-btn" id="btnTranslate">▶ Dịch mã mRNA</button>
+              <button class="btn primary full ripple-btn" id="btnTranslate">▶ Biên dịch mRNA → Polypeptide (5' → 3')</button>
+              <div id="frameComparisonBox" class="result-card"></div>
               <div id="translationSummary" class="result-card"></div>
               <div class="sequence-box">
-                <div class="sequence-label">Codon</div>
-                <code id="codonOutput">—</code>
+                <div class="sequence-label">Codon mRNA (5' → 3') &amp; Anticodon tRNA (3' → 5')</div>
+                <div id="codonOutput" class="codon-trna-grid">—</div>
               </div>
               <div class="sequence-box">
-                <div class="sequence-label">Amino acid</div>
+                <div class="sequence-label">Chuỗi Polypeptide (3 chữ cái · 1 chữ cái · Tính chất)</div>
                 <div id="aminoOutput" class="amino-sequence">—</div>
               </div>
             </div>
 
             <div class="tab-panel" data-panel="mutation">
-              <label class="field-label">Chuỗi đối chứng (5' → 3')</label>
+              <label class="field-label" id="referenceInputLabel">Chuỗi đối chứng (3' → 5')</label>
               <textarea id="referenceInput" spellcheck="false">ATGCGTACTGAACTGCGTACCGTAA</textarea>
               <label class="field-label">Chuỗi đột biến</label>
               <textarea id="mutantInput" spellcheck="false">ATGCGTACCGAACTGCGTACCGTAA</textarea>
@@ -186,8 +230,8 @@
                 <label class="field-label">Kiểu</label>
                 <select id="mutType" class="select">
                   <option value="substitution">Thay thế</option>
-                  <option value="insertion">Chèn</option>
-                  <option value="deletion">Xóa</option>
+                  <option value="insertion">Thêm (Chèn)</option>
+                  <option value="deletion">Mất</option>
                 </select>
               </div>
               <button class="btn primary ripple-btn" id="btnApplyMutation">Áp dụng</button>
@@ -253,7 +297,7 @@
 
         <div class="project-title-card">
           <div class="project-banner-content">
-            <div class="project-kicker">LĨNH VỰC: PHẦN MỀM HỆ THỐNG</div>
+            <div class="project-kicker">LĨNH VỰC: CÔNG NGHỆ THÔNG TIN</div>
             <h3>PHẦN MỀM PHÂN TÍCH GENE ỨNG DỤNG TRONG HỌC TẬP VÀ GIẢNG DẠY</h3>
             <p>Trực quan hóa cấu trúc phân tử DNA 3D, mô phỏng phiên mã – dịch mã – đột biến và tích hợp công cụ phân tích trình tự thông minh hỗ trợ giáo viên và học sinh.</p>
           </div>
@@ -283,7 +327,7 @@
         </div>
 
         <div class="project-goals">
-          <h3>Mục tiêu cốt lõi</h3>
+          <h3>Giải pháp và thiết kế cốt lõi</h3>
           <div class="goal-grid">
             <div><b>01 · Trực quan hóa</b><p>Mô phỏng 3D sinh động giúp học sinh dễ hình dung cơ chế di truyền phân tử.</p></div>
             <div><b>02 · Thuật toán thông minh</b><p>Tự động tính Tm, phân tích 6 khung đọc, tìm ORF và nhận diện motif.</p></div>

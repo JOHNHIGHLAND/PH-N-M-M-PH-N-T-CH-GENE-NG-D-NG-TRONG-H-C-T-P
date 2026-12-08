@@ -1,14 +1,78 @@
 RMA.App = {
+  direction: "3to5",
+  setDirection(dir, syncStrand = true) {
+    this.direction = dir === "5to3" ? "5to3" : "3to5";
+    const is3to5 = this.direction === "3to5";
+    if (RMA.utils.$("btnToggleDir")) {
+      RMA.utils.$("btnToggleDir").textContent = is3to5 ? "3' → 5'" : "5' → 3'";
+    }
+    if (RMA.utils.$("dnaInputLabel")) {
+      RMA.utils.$("dnaInputLabel").textContent = is3to5
+        ? "Chuỗi DNA 3' → 5' (Mạch khuôn)"
+        : "Chuỗi DNA 5' → 3' (Mạch mã hóa)";
+    }
+    if (RMA.utils.$("referenceInputLabel")) {
+      RMA.utils.$("referenceInputLabel").textContent = is3to5
+        ? "Chuỗi đối chứng (3' → 5')"
+        : "Chuỗi đối chứng (5' → 3')";
+    }
+    if (syncStrand && RMA.utils.$("strandType")) {
+      RMA.utils.$("strandType").value = is3to5 ? "template" : "coding";
+    }
+  },
   init() {
     RMA.UI.init();
     this.initVisualEffects();
     this.renderer = new RMA.DNA3D(RMA.utils.$("dnaCanvas"));
+    this.setDirection("3to5", true);
+
+    RMA.utils.$("btnToggleDir")?.addEventListener("click", () => {
+      const nextDir = this.direction === "3to5" ? "5to3" : "3to5";
+      this.setDirection(nextDir, true);
+      this.analyze();
+      RMA.UI.toast(`Đã chuyển chiều đọc sang ${nextDir === "3to5" ? "3' → 5'" : "5' → 3'"}.`);
+    });
+
+    RMA.utils.$("btnReverse")?.addEventListener("click", () => {
+      const dna = this.getDNA();
+      if (!dna) { RMA.UI.toast("Chưa có DNA hợp lệ.", "bad"); return; }
+      RMA.utils.$("dnaInput").value = RMA.DNA.reverse(dna);
+      const nextDir = this.direction === "3to5" ? "5to3" : "3to5";
+      this.setDirection(nextDir, true);
+      this.analyze();
+      RMA.UI.toast(`Đã đảo ngược chuỗi sang chiều ${nextDir === "3to5" ? "3' → 5'" : "5' → 3'"}.`);
+    });
+
+    RMA.utils.$("dnaSampleSelect")?.addEventListener("change", (e) => {
+      const preset = RMA.CONFIG.dnaPresets?.[e.target.value];
+      if (!preset) return;
+      RMA.utils.$("dnaInput").value = preset.seq;
+      this.setDirection(preset.direction || "3to5", true);
+      this.analyze();
+      RMA.UI.toast(`Đã nạp: ${preset.name}`);
+    });
+
+    RMA.utils.$("btnCopyMRNA")?.addEventListener("click", async () => {
+      const mrna = RMA.utils.$("mrnaOutput")?.textContent?.trim();
+      if (!mrna || mrna === "—") { RMA.UI.toast("Chưa có mRNA để sao chép.", "bad"); return; }
+      try { await RMA.utils.copyText(mrna); RMA.UI.toast("Đã sao chép chuỗi mRNA (5' → 3')."); }
+      catch { RMA.UI.toast("Không thể truy cập clipboard.", "bad"); }
+    });
+
+    RMA.utils.$("organismType")?.addEventListener("change", () => RMA.Experiments.transcribe(this));
+    RMA.utils.$("strandType")?.addEventListener("change", () => {
+      RMA.Experiments.transcribe(this);
+      RMA.Experiments.translate(this);
+    });
+    RMA.utils.$("readingFrame")?.addEventListener("change", () => RMA.Experiments.translate(this));
 
     RMA.utils.$("btnAnalyze").addEventListener("click", () => this.analyze());
     RMA.utils.$("btnDemo").addEventListener("click", () => {
+      if (RMA.utils.$("dnaSampleSelect")) RMA.utils.$("dnaSampleSelect").value = "demo";
       RMA.utils.$("dnaInput").value = RMA.CONFIG.demoDNA;
+      this.setDirection("3to5", true);
       this.analyze();
-      RMA.UI.toast("Đã nạp DNA mẫu.");
+      RMA.UI.toast("Đã nạp DNA mẫu (3' → 5').");
     });
     RMA.utils.$("btnClearDNA").addEventListener("click", () => {
       RMA.utils.$("dnaInput").value = "";
@@ -25,8 +89,10 @@ RMA.App = {
       const dna = this.getDNA();
       if (!dna) { RMA.UI.toast("Chưa có DNA hợp lệ.", "bad"); return; }
       RMA.utils.$("dnaInput").value = RMA.DNA.complement(dna);
+      const nextDir = this.direction === "3to5" ? "5to3" : "3to5";
+      this.setDirection(nextDir, true);
       this.analyze();
-      RMA.UI.toast("Đã chuyển sang mạch bổ sung.");
+      RMA.UI.toast(`Đã chuyển sang mạch bổ sung (${nextDir === "3to5" ? "3' → 5'" : "5' → 3'"}).`);
     });
 
     RMA.utils.$("btnTranscribe").addEventListener("click", () => RMA.Experiments.transcribe(this));
@@ -160,12 +226,16 @@ RMA.App = {
       return;
     }
     RMA.utils.$("dnaInput").value = clean;
+    if (RMA.utils.$("referenceInput")) RMA.utils.$("referenceInput").value = clean;
     RMA.UI.warning(raw !== clean ? "Đã chuẩn hóa định dạng chuỗi DNA." : "");
     RMA.Experiments.analyzeDNA(this);
+    RMA.Experiments.transcribe(this);
+    RMA.Experiments.translate(this);
     RMA.UsefulTools?.refresh?.();
   },
 
   reset() {
+    this.setDirection("3to5", true);
     RMA.utils.$("dnaInput").value = RMA.CONFIG.demoDNA;
     RMA.utils.$("referenceInput").value = RMA.CONFIG.demoDNA;
     RMA.utils.$("mutantInput").value = "ATGCGTACCGAACTGCGTACCGTAA";

@@ -91,8 +91,8 @@ RMA.Mutation = {
       if (ca !== cb) {
         positions.push({
           position: Math.max(1, refIdx),
-          reference: ca === "-" ? "(chèn)" : ca,
-          mutant: cb === "-" ? "(xóa)" : cb,
+          reference: ca === "-" ? "(thêm)" : ca,
+          mutant: cb === "-" ? "(mất)" : cb,
           codonIndex: Math.floor(Math.max(0, refIdx - 1) / 3) + 1,
           nucleotideInCodon: (Math.max(0, refIdx - 1) % 3) + 1
         });
@@ -113,10 +113,10 @@ RMA.Mutation = {
     };
   },
 
-  proteinEffect(reference, mutant, frame = 0) {
+  proteinEffect(reference, mutant, frame = 0, strandType = "template", inputDirection = "3to5") {
     const comparison = this.compare(reference, mutant);
-    const refMrna = RMA.Transcription.run(reference, "coding");
-    const mutMrna = RMA.Transcription.run(mutant, "coding");
+    const refMrna = RMA.Transcription.run(reference, strandType, inputDirection);
+    const mutMrna = RMA.Transcription.run(mutant, strandType, inputDirection);
     const r = RMA.Translation.translate(refMrna, frame), m = RMA.Translation.translate(mutMrna, frame);
     if (!r.started || !m.started) return { label: "Chưa đủ dữ kiện dịch mã (thiếu AUG)", reference: r, mutant: m };
 

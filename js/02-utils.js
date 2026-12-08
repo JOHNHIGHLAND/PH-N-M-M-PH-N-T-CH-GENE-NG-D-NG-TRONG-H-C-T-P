@@ -1,7 +1,7 @@
 RMA.utils = {
   normalizeDNA(value){
     let text=String(value ?? "").replace(/\r/g, "");
-    text=text.split("\n").filter(line=>!line.trim().startsWith(">" )).join("");
+    text=text.split("\n").filter(line=>!line.trim().startsWith(">")).join("");
     return text.toUpperCase().replace(/\s+/g, "");
   },
   validateDNA(value){

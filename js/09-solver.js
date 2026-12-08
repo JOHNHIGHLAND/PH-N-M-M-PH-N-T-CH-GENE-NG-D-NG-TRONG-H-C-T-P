@@ -9,12 +9,12 @@ RMA.Solver = {
     ];
   },
   translation(result){
-    if(!result.started) return ["Bước 1 — Tách mRNA thành các codon theo khung đọc.", "Bước 2 — Không tìm thấy AUG trong khung đọc đã chọn, nên chưa xác định được peptide."];
+    if(!result.started) return ["Bước 1 — Tách mRNA theo chiều 5'→3' thành các codon theo khung đọc.", "Bước 2 — Không tìm thấy AUG trong khung đọc đã chọn, nên chưa xác định được peptide."];
     const stop=result.complete?`Gặp ${result.stopCodon}, không tính STOP là amino acid.`:"Không gặp STOP, peptide được ghi nhận là chưa hoàn chỉnh.";
     return [
-      `Bước 1 — Khung đọc +${result.frame+1}: ${result.codons.join(" | ")}.`,
+      `Bước 1 — Đọc mRNA theo chiều 5'→3' (khung +${result.frame+1}): ${result.codons.join(" | ")}.`,
       `Bước 2 — AUG đầu tiên ở codon ${result.startIndex+1}; AUG được tính là Methionine (Met).`,
-      `Bước 3 — Dịch từng codon bằng bảng mã di truyền chuẩn.`,
+      `Bước 3 — Dịch từng codon theo chiều 5'→3' bằng bảng mã di truyền chuẩn.`,
       `Bước 4 — ${stop}`,
       `Kết quả — ${result.count} amino acid${result.complete?" trong peptide hoàn chỉnh":" được mã hóa từ AUG đến hết đoạn đã cho"}.`
     ];
@@ -22,10 +22,11 @@ RMA.Solver = {
   mutation(comp, effect){
     if(comp.type==="none") return ["Không có nucleotide khác nhau.", "Không phát hiện đột biến giữa hai chuỗi."];
     const first=comp.positions[0];
+    const typeLabel = comp.type==="substitution" ? "thay thế một cặp nucleotide" : comp.type==="insertion" ? "thêm (chèn) nucleotide" : comp.type==="deletion" ? "mất nucleotide" : "biến đổi phức tạp";
     const steps=[
-      `Bước 1 — Xác định loại: ${comp.type==="substitution"?"thay thế":"indel ("+comp.type+")"}.`,
+      `Bước 1 — Xác định loại đột biến: ${typeLabel}.`,
       `Bước 2 — Vị trí đầu tiên: nucleotide ${first.position}, trong codon ${first.codonIndex}, vị trí nucleotide ${first.nucleotideInCodon}.`,
-      comp.type==="substitution" ? `Bước 3 — ${comp.positions.length} vị trí thay thế được phát hiện.` : `Bước 3 — Độ dài indel = ${comp.indelLength}; ${comp.frameshift?"không chia hết cho 3 → frameshift.":"chia hết cho 3 → không làm lệch khung đọc."}`,
+      comp.type==="substitution" ? `Bước 3 — ${comp.positions.length} vị trí thay thế được phát hiện.` : `Bước 3 — Độ dài thêm/mất = ${comp.indelLength}; ${comp.frameshift?"không chia hết cho 3 → lệch khung đọc (frameshift).":"chia hết cho 3 → không làm lệch khung đọc."}`,
       `Bước 4 — Tác động protein: ${effect.label}.`
     ];
     return steps;

@@ -3,6 +3,7 @@ RMA.DNA3D = class {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.sequence = RMA.CONFIG.demoDNA;
+    this.direction = "3to5";
     this.yaw = 0.5;
     this.pitch = -0.18;
     this.zoom = 1;
@@ -21,10 +22,10 @@ RMA.DNA3D = class {
     this.animate();
   }
 
-  setSequence(seq) { this.sequence = RMA.utils.cleanDNA(seq) || RMA.CONFIG.demoDNA; }
+  setSequence(seq, direction = this.direction) { this.sequence = RMA.utils.cleanDNA(seq) || RMA.CONFIG.demoDNA; this.direction = direction; }
   setTemperature(t) { this.temperature = Number(t); }
 
-    resize() {
+  resize() {
     const r = this.canvas.getBoundingClientRect();
     const w = Math.max(240, r.width || this.canvas.parentElement?.clientWidth || 320);
     const h = Math.max(240, r.height || this.canvas.parentElement?.clientHeight || 320);
@@ -211,7 +212,7 @@ RMA.DNA3D = class {
       tip.classList.remove("hidden");
       tip.style.left = Math.min(mx + 14, this.w - 175) + "px";
       tip.style.top = Math.min(my + 14, this.h - 85) + "px";
-      tip.innerHTML = `<b>Nucleotide ${best.base}</b> (cặp ${best.base}–${best.pair})<br>Vị trí: #${best.i + 1} · Mạch ${best.side === "A" ? "5'→3'" : "3'→5'"}<br>Liên kết: ${best.base === "A" || best.base === "T" ? "2 liên kết H" : "3 liên kết H"}`;
+      tip.innerHTML = `<b>Nucleotide ${best.base}</b> (cặp ${best.base}–${best.pair})<br>Vị trí: #${best.i + 1} · Mạch ${best.side === "A" ? (this.direction === "3to5" ? "3'→5'" : "5'→3'") : (this.direction === "3to5" ? "5'→3'" : "3'→5'")}<br>Liên kết: ${best.base === "A" || best.base === "T" ? "2 liên kết H" : "3 liên kết H"}`;
     } else if (tip) {
       tip.classList.add("hidden");
     }

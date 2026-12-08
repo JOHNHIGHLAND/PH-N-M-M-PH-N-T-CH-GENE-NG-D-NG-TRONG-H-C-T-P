@@ -20,7 +20,7 @@ RMA.UsefulTools = {
       return;
     }
     const isStop = item[0] === "STOP";
-    box.innerHTML = `<b>${input}</b> → ${isStop ? "<b style='color:#ff7892'>STOP</b>" : `<b style='color:#54f2a7'>${item[0]}</b> — ${item[1]}`}<br>${isStop ? "Tín hiệu kết thúc, không tính là amino acid." : "Được tính là 1 amino acid nếu nằm trong đoạn dịch mã."}`;
+    box.innerHTML = `<b>${input}</b> → ${isStop ? "<b style='color:#ff7892'>STOP</b>" : `<b style='color:#54f2a7'>${item[0]}</b> — ${item[1]}`}<br>${isStop ? "Tín hiệu kết thúc, không tính là amino acid." : "Được tính là 1 amino acid nếu nằm trong đoạn dịch mã (5'→3')."}`;
   },
 
   refresh(){
@@ -35,7 +35,8 @@ RMA.UsefulTools = {
 
     const frameBox = RMA.utils.$("frameCheck");
     if(frameBox){
-      const rna = RMA.Transcription.run(dna, RMA.utils.$("strandType")?.value || "coding");
+      const dir = RMA.App?.direction || "3to5";
+      const rna = RMA.Transcription.run(dna, RMA.utils.$("strandType")?.value || (dir === "3to5" ? "template" : "coding"), dir);
       const rows = [0,1,2].map(frame => {
         const result = RMA.Translation.translate(rna, frame);
         return {frame:frame+1, started:result.started, complete:result.complete, count:result.count};
@@ -48,16 +49,17 @@ RMA.UsefulTools = {
   },
 
   reportText(){
+    const dir = RMA.App?.direction || "3to5";
     const dna = RMA.utils.cleanDNA(RMA.utils.$("dnaInput").value);
-    const data = RMA.DNA.analyze(dna);
+    const data = RMA.DNA.analyze(dna, dir);
     const type = RMA.utils.$("strandType").value;
-    const rna = RMA.Transcription.run(dna,type);
+    const rna = RMA.Transcription.run(dna, type, dir);
     const frame = Number(RMA.utils.$("readingFrame").value);
-    const result = RMA.Translation.translate(rna,frame);
+    const result = RMA.Translation.translate(rna, frame);
     const ref = RMA.utils.$("referenceInput").value;
     const mut = RMA.utils.$("mutantInput").value;
-    const comp = RMA.Mutation.compare(ref,mut);
-    const effect = RMA.Mutation.proteinEffect(comp.reference,comp.mutant,0);
+    const comp = RMA.Mutation.compare(ref, mut);
+    const effect = RMA.Mutation.proteinEffect(comp.reference, comp.mutant, 0, type, dir);
 
     return [
       "RMA GENE LAB — BÁO CÁO PHÂN TÍCH",
@@ -68,10 +70,10 @@ RMA.UsefulTools = {
       `AT%: ${data.atPercent}%`,
       `Liên kết H: ${data.hBonds}`,
       "",
-      `Phiên mã (${type}):`,
+      `Phiên mã (${type} -> mRNA 5'->3'):`,
       rna || "—",
       "",
-      `Dịch mã khung +${frame+1}:`,
+      `Dịch mã khung +${frame+1} (chiều 5'->3'):`,
       result.started ? result.aminoAcids.map(x=>x[0]).join("-") : "Không tìm thấy AUG",
       `Số amino acid: ${result.count}`,
       `STOP: ${result.stopCodon || "Không có"}`,

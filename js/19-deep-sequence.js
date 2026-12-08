@@ -208,7 +208,7 @@
       </div>
 
       <div class="deep-card">
-        <h3>4. Phân tích 6 khung đọc dịch mã</h3>
+        <h3>4. Phân tích 6 khung đọc dịch mã (chiều 5′ → 3′)</h3>
         ${frameHTML}
       </div>
     `;
